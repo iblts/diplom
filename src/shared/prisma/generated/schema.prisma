@@ -1,0 +1,139 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "./generated"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model ProductType {
+  id   Int    @id @default(autoincrement())
+  name String @unique
+
+  products  Product[]
+  standards Standard[]
+}
+
+model Standard {
+  id Int @id @default(autoincrement())
+
+  productTypeId Int
+
+  minStrength Float
+  maxWeight   Float
+
+  minWidth  Float
+  maxWidth  Float
+  minHeight Float
+  maxHeight Float
+  minDepth  Float
+  maxDepth  Float
+
+  createdAt DateTime @default(now())
+
+  productType ProductType @relation(fields: [productTypeId], references: [id])
+}
+
+model Batch {
+  id Int @id @default(autoincrement())
+
+  productionDate DateTime
+  rawMaterial    String
+
+  createdAt DateTime @default(now())
+
+  products Product[]
+  reports  Report[]
+
+  @@index([productionDate])
+}
+
+model Product {
+  id Int @id @default(autoincrement())
+
+  batchId       Int
+  productTypeId Int
+
+  createdAt DateTime @default(now())
+
+  batch       Batch       @relation(fields: [batchId], references: [id])
+  productType ProductType @relation(fields: [productTypeId], references: [id])
+
+  tests Test[]
+
+  @@index([batchId])
+  @@index([productTypeId])
+}
+
+model Test {
+  id Int @id @default(autoincrement())
+
+  productId Int
+
+  strength Float
+  weight   Float
+
+  width  Float
+  height Float
+  depth  Float
+
+  createdAt DateTime @default(now())
+
+  product Product @relation(fields: [productId], references: [id])
+
+  alerts Alert[]
+
+  @@index([productId])
+}
+
+model Alert {
+  id Int @id @default(autoincrement())
+
+  testId Int
+
+  message  String
+  severity AlertSeverity
+
+  createdAt DateTime @default(now())
+
+  test Test @relation(fields: [testId], references: [id])
+
+  @@index([testId])
+}
+
+model Report {
+  id Int @id @default(autoincrement())
+
+  batchId Int
+
+  summary Json
+
+  createdAt DateTime @default(now())
+
+  batch Batch @relation(fields: [batchId], references: [id])
+
+  @@index([batchId])
+}
+
+model User {
+  id Int @id @default(autoincrement())
+
+  email String @unique
+  name  String
+
+  role UserRole
+
+  createdAt DateTime @default(now())
+}
+
+enum AlertSeverity {
+  WARNING
+  CRITICAL
+}
+
+enum UserRole {
+  ADMIN
+  LABORATORY
+  CLIENT
+}
