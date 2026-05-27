@@ -1,27 +1,58 @@
-import type { Alert, Batch, Product, Test } from '@prisma/client'
+import type {
+	Alert,
+	Batch,
+	Gost,
+	MaterialCategory,
+	MaterialType,
+	MeasurementUnit,
+	Normative,
+	Report,
+	Sample,
+	Test,
+	TestParameter,
+	TestResult,
+	TestType,
+} from '@/shared/prisma/generated/client'
 
-export type FullBatch = Batch & {
-	products: (Product & {
-		tests: (Test & {
-			alerts: Alert[]
-		})[]
+export type FullTestResult = TestResult & {
+	parameter: TestParameter & {
+		unit: MeasurementUnit
+		normative: Normative | null
+	}
+}
+
+export type FullTest = Test & {
+	testType: TestType & {
+		gost: Gost
+	}
+	results: FullTestResult[]
+	alerts: (Alert & {
+		severity: {
+			id: number
+			name: string
+		}
 	})[]
 }
 
-export type FullProduct = {
-	batch: {
-		id: number
-		createdAt: Date
-		productionDate: Date
-		rawMaterial: string
+export type FullSample = Sample & {
+	materialType: MaterialType & {
+		category: MaterialCategory
 	}
-	productType: {
+	tests: FullTest[]
+}
+
+export type FullBatch = Batch & {
+	rawMaterial: {
 		id: number
 		name: string
 	}
-} & {
-	id: number
-	batchId: number
-	productTypeId: number
-	createdAt: Date
+	samples: FullSample[]
+	reports: Report[]
+}
+
+export type DashboardAnalytics = {
+	tests: number
+	alerts: number
+	successRate: number
+	batches: FullBatch[]
 }

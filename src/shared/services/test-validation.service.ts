@@ -1,31 +1,9 @@
-import { Standard } from '@prisma/client'
-
-export function validateTest(
-	test: {
-		strength: number
-		weight: number
-		width: number
-		height: number
-		depth: number
-	},
-	standard: Standard
+export function validateByNormative(
+	value: number,
+	normative?: { minValue: number | null; maxValue: number | null } | null
 ) {
-	const violations: string[] = []
-
-	if (test.strength < standard.minStrength)
-		violations.push('Strength below standard')
-
-	if (test.weight > standard.maxWeight)
-		violations.push('Weight exceeds standard')
-
-	if (test.width < standard.minWidth || test.width > standard.maxWidth)
-		violations.push('Width out of range')
-
-	if (test.height < standard.minHeight || test.height > standard.maxHeight)
-		violations.push('Height out of range')
-
-	if (test.depth < standard.minDepth || test.depth > standard.maxDepth)
-		violations.push('Depth out of range')
-
-	return violations
+	if (!normative) return true
+	if (normative.minValue !== null && value < normative.minValue) return false
+	if (normative.maxValue !== null && value > normative.maxValue) return false
+	return true
 }

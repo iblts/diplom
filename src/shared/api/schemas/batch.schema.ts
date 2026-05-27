@@ -1,8 +1,7 @@
 import { z } from 'zod'
 
 export const createBatchSchema = z.object({
-	rawMaterial: z.string().min(2, 'Raw material too short'),
-
+	rawMaterialId: z.number().int().positive(),
 	productionDate: z.string().datetime(),
 })
 

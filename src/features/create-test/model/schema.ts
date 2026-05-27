@@ -1,14 +1,14 @@
 import { z } from 'zod'
 
+export const createTestResultSchema = z.object({
+	parameterId: z.number(),
+	value: z.number(),
+})
+
 export const createTestSchema = z.object({
-	productId: z.number(),
-
-	strength: z.number().min(0),
-	weight: z.number().min(0),
-
-	width: z.number(),
-	height: z.number(),
-	depth: z.number(),
+	sampleId: z.number().int().positive(),
+	testTypeId: z.number().int().positive(),
+	results: z.array(createTestResultSchema).min(1),
 })
 
 export type CreateTestInput = z.infer<typeof createTestSchema>

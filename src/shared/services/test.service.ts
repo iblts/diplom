@@ -1,52 +1,126 @@
 import { prisma } from '@/shared/prisma/client'
-import { getStandardForProductType } from './standard.service'
-import { validateTest } from './test-validation.service'
+import { NotFoundError, ValidationError } from '@/shared/api/errors'
+import { validateByNormative } from './test-validation.service'
 
 export async function createTest(data: {
-	productId: number
-	strength: number
-	weight: number
-	width: number
-	height: number
-	depth: number
+	sampleId: number
+	testTypeId: number
+	results: {
+		parameterId: number
+		value: number
+	}[]
 }) {
-	const product = await prisma.product.findUnique({
-		where: { id: data.productId },
+	const sample = await prisma.sample.findUnique({
+		where: { id: data.sampleId },
 	})
+	if (!sample) throw new NotFoundError('Sample not found')
 
-	if (!product) throw new Error('Product not found')
-
-	const standard = await getStandardForProductType(product.productTypeId)
-
-	if (!standard) throw new Error('Standard not configured')
+	const testType = await prisma.testType.findUnique({
+		where: { id: data.testTypeId },
+		include: {
+			parameters: {
+				include: {
+					normative: true,
+					unit: true,
+				},
+			},
+		},
+	})
+	if (!testType) throw new NotFoundError('Test type not found')
+	if (testType.materialTypeId !== sample.materialTypeId) {
+		throw new ValidationError(
+			'Выбранный тип испытания не принадлежит типу материала образца'
+		)
+	}
 
 	const test = await prisma.test.create({
-		data,
+		data: {
+			sampleId: data.sampleId,
+			testTypeId: data.testTypeId,
+		},
 	})
 
-	const violations = validateTest(data, standard)
+	const criticalSeverity = await prisma.alertSeverity.findFirst({
+		where: { name: 'КРИТИЧЕСКИЙ' },
+	})
 
-	for (const message of violations) {
-		await prisma.alert.create({
-			data: {
-				testId: test.id,
-				message,
-				severity: 'CRITICAL',
-			},
-		})
+	const resultsPayload = data.results.map(result => {
+		const parameter = testType.parameters.find(p => p.id === result.parameterId)
+		if (!parameter) {
+			throw new ValidationError('Параметр не принадлежит выбранному испытанию')
+		}
+		return {
+			result,
+			parameter,
+			isPassed: validateByNormative(result.value, parameter.normative),
+		}
+	})
+
+	await prisma.testResult.createMany({
+		data: resultsPayload.map(item => ({
+			testId: test.id,
+			parameterId: item.result.parameterId,
+			value: item.result.value,
+			isPassed: item.isPassed,
+		})),
+	})
+
+	if (criticalSeverity) {
+		for (const item of resultsPayload.filter(x => !x.isPassed)) {
+			const rangeLabel = `${item.parameter.normative?.minValue ?? '-∞'}..${
+				item.parameter.normative?.maxValue ?? '+∞'
+			}`
+			await prisma.alert.create({
+				data: {
+					testId: test.id,
+					severityId: criticalSeverity.id,
+					message: `${item.parameter.name}: ${item.result.value} ${item.parameter.unit.symbol} вне нормы (${rangeLabel})`,
+				},
+			})
+		}
 	}
 
-	return {
-		test,
-		violations,
-	}
+	return getTestDetails(test.id)
 }
 
-export async function getTests() {
-	return prisma.test.findMany({
+export async function getTestDetails(testId: number) {
+	return prisma.test.findUnique({
+		where: { id: testId },
 		include: {
-			product: true,
-			alerts: true,
+			sample: {
+				include: {
+					materialType: {
+						include: {
+							category: true,
+						},
+					},
+					batch: {
+						include: {
+							rawMaterial: true,
+						},
+					},
+				},
+			},
+			testType: {
+				include: {
+					gost: true,
+				},
+			},
+			results: {
+				include: {
+					parameter: {
+						include: {
+							unit: true,
+							normative: true,
+						},
+					},
+				},
+			},
+			alerts: {
+				include: {
+					severity: true,
+				},
+			},
 		},
 	})
 }

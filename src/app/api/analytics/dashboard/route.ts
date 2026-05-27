@@ -9,15 +9,37 @@ export const GET = withErrorHandler(async () => {
 
 	const batches = await prisma.batch.findMany({
 		include: {
-			products: {
+			rawMaterial: true,
+			samples: {
 				include: {
 					tests: {
 						include: {
+							testType: {
+								include: {
+									gost: true,
+								},
+							},
+							results: {
+								include: {
+									parameter: {
+										include: {
+											unit: true,
+											normative: true,
+										},
+									},
+								},
+							},
 							alerts: true,
+						},
+					},
+					materialType: {
+						include: {
+							category: true,
 						},
 					},
 				},
 			},
+			reports: true,
 		},
 		orderBy: {
 			productionDate: 'asc',

@@ -5,9 +5,18 @@ export async function GET() {
 		include: {
 			test: {
 				include: {
-					product: true,
+					sample: {
+						include: {
+							batch: {
+								include: {
+									rawMaterial: true,
+								},
+							},
+						},
+					},
 				},
 			},
+			severity: true,
 		},
 		orderBy: {
 			createdAt: 'desc',

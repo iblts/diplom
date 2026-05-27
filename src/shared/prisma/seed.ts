@@ -1,218 +1,231 @@
-import { AlertSeverity, UserRole } from '@prisma/client'
 import { prisma } from './client'
 
 async function main() {
 	console.log('Seeding database...')
-
-	/*
-  PRODUCT TYPES
-  */
-
-	const brick = await prisma.productType.create({
-		data: { name: 'Brick' },
+	const roleAdmin = await prisma.role.upsert({
+		where: { name: 'ADMIN' },
+		update: {},
+		create: { name: 'ADMIN' },
+	})
+	await prisma.role.upsert({
+		where: { name: 'LABORATORY' },
+		update: {},
+		create: { name: 'LABORATORY' },
+	})
+	await prisma.role.upsert({
+		where: { name: 'CLIENT' },
+		update: {},
+		create: { name: 'CLIENT' },
+	})
+	await prisma.user.upsert({
+		where: { email: 'admin@lims.local' },
+		update: {},
+		create: {
+			email: 'admin@lims.local',
+			name: 'Администратор',
+			password: 'changeme',
+			roleId: roleAdmin.id,
+		},
 	})
 
-	const concreteBlock = await prisma.productType.create({
-		data: { name: 'Concrete Block' },
+	await prisma.alertSeverity.upsert({
+		where: { name: 'ПРЕДУПРЕЖДЕНИЕ' },
+		update: {},
+		create: { name: 'ПРЕДУПРЕЖДЕНИЕ' },
+	})
+	await prisma.alertSeverity.upsert({
+		where: { name: 'КРИТИЧЕСКИЙ' },
+		update: {},
+		create: { name: 'КРИТИЧЕСКИЙ' },
 	})
 
-	const slab = await prisma.productType.create({
-		data: { name: 'Concrete Slab' },
+	const megapascal = await prisma.measurementUnit.upsert({
+		where: { symbol: 'МПа' },
+		update: {},
+		create: { name: 'Мегапаскаль', symbol: 'МПа' },
+	})
+	const percent = await prisma.measurementUnit.upsert({
+		where: { symbol: '%' },
+		update: {},
+		create: { name: 'Процент', symbol: '%' },
+	})
+	const gcm3 = await prisma.measurementUnit.upsert({
+		where: { symbol: 'г/см³' },
+		update: {},
+		create: { name: 'Плотность', symbol: 'г/см³' },
 	})
 
-	/*
-  STANDARDS
-  */
+	const asphaltCategory = await prisma.materialCategory.upsert({
+		where: { name: 'АСФАЛЬТОБЕТОН' },
+		update: {},
+		create: { name: 'АСФАЛЬТОБЕТОН' },
+	})
+	const reinforcedCategory = await prisma.materialCategory.upsert({
+		where: { name: 'ЖЕЛЕЗОБЕТОН' },
+		update: {},
+		create: { name: 'ЖЕЛЕЗОБЕТОН' },
+	})
 
-	await prisma.standard.createMany({
+	const asphaltMix = await prisma.materialType.upsert({
+		where: {
+			categoryId_name: {
+				categoryId: asphaltCategory.id,
+				name: 'Асфальтобетонная смесь',
+			},
+		},
+		update: {},
+		create: {
+			categoryId: asphaltCategory.id,
+			name: 'Асфальтобетонная смесь',
+		},
+	})
+	const asphaltConcrete = await prisma.materialType.upsert({
+		where: {
+			categoryId_name: {
+				categoryId: asphaltCategory.id,
+				name: 'Асфальтобетон',
+			},
+		},
+		update: {},
+		create: { categoryId: asphaltCategory.id, name: 'Асфальтобетон' },
+	})
+	const concreteMix = await prisma.materialType.upsert({
+		where: {
+			categoryId_name: {
+				categoryId: reinforcedCategory.id,
+				name: 'Бетонная смесь',
+			},
+		},
+		update: {},
+		create: { categoryId: reinforcedCategory.id, name: 'Бетонная смесь' },
+	})
+	const rccProduct = await prisma.materialType.upsert({
+		where: {
+			categoryId_name: {
+				categoryId: reinforcedCategory.id,
+				name: 'Железобетонные изделия (ЖБИ)',
+			},
+		},
+		update: {},
+		create: {
+			categoryId: reinforcedCategory.id,
+			name: 'Железобетонные изделия (ЖБИ)',
+		},
+	})
+
+	const gostAsphalt = await prisma.gost.upsert({
+		where: { code: 'ГОСТ 9128-2013' },
+		update: {},
+		create: { code: 'ГОСТ 9128-2013', title: 'Смеси асфальтобетонные' },
+	})
+	const gostConcrete = await prisma.gost.upsert({
+		where: { code: 'ГОСТ 10180-2012' },
+		update: {},
+		create: { code: 'ГОСТ 10180-2012', title: 'Бетоны. Методы определения прочности' },
+	})
+
+	const asphaltStrengthTest = await prisma.testType.upsert({
+		where: {
+			materialTypeId_name: { materialTypeId: asphaltConcrete.id, name: 'Прочность при сжатии' },
+		},
+		update: { gostId: gostAsphalt.id },
+		create: {
+			materialTypeId: asphaltConcrete.id,
+			gostId: gostAsphalt.id,
+			name: 'Прочность при сжатии',
+		},
+	})
+	const asphaltDensityTest = await prisma.testType.upsert({
+		where: {
+			materialTypeId_name: { materialTypeId: asphaltMix.id, name: 'Средняя плотность' },
+		},
+		update: { gostId: gostAsphalt.id },
+		create: {
+			materialTypeId: asphaltMix.id,
+			gostId: gostAsphalt.id,
+			name: 'Средняя плотность',
+		},
+	})
+	const concreteStrengthTest = await prisma.testType.upsert({
+		where: {
+			materialTypeId_name: { materialTypeId: rccProduct.id, name: 'Прочность бетона' },
+		},
+		update: { gostId: gostConcrete.id },
+		create: {
+			materialTypeId: rccProduct.id,
+			gostId: gostConcrete.id,
+			name: 'Прочность бетона',
+		},
+	})
+	const concreteAirTest = await prisma.testType.upsert({
+		where: {
+			materialTypeId_name: { materialTypeId: concreteMix.id, name: 'Воздухововлечение' },
+		},
+		update: { gostId: gostConcrete.id },
+		create: {
+			materialTypeId: concreteMix.id,
+			gostId: gostConcrete.id,
+			name: 'Воздухововлечение',
+		},
+	})
+
+	const parameters = [
+		{ testTypeId: asphaltStrengthTest.id, unitId: megapascal.id, name: 'Прочность', min: 4.5, max: null },
+		{ testTypeId: asphaltDensityTest.id, unitId: gcm3.id, name: 'Плотность', min: 2.2, max: 2.6 },
+		{ testTypeId: concreteStrengthTest.id, unitId: megapascal.id, name: 'Класс прочности', min: 25, max: null },
+		{ testTypeId: concreteAirTest.id, unitId: percent.id, name: 'Содержание воздуха', min: 3, max: 8 },
+	]
+	for (const parameter of parameters) {
+		const created = await prisma.testParameter.upsert({
+			where: {
+				testTypeId_name: {
+					testTypeId: parameter.testTypeId,
+					name: parameter.name,
+				},
+			},
+			update: { unitId: parameter.unitId },
+			create: {
+				testTypeId: parameter.testTypeId,
+				unitId: parameter.unitId,
+				name: parameter.name,
+			},
+		})
+		await prisma.normative.upsert({
+			where: { parameterId: created.id },
+			update: { minValue: parameter.min, maxValue: parameter.max },
+			create: {
+				parameterId: created.id,
+				minValue: parameter.min,
+				maxValue: parameter.max,
+			},
+		})
+	}
+
+	const rawMaterial = await prisma.rawMaterial.upsert({
+		where: { name: 'Щебень гранитный' },
+		update: {},
+		create: { name: 'Щебень гранитный' },
+	})
+	const batch = await prisma.batch.create({
+		data: {
+			rawMaterialId: rawMaterial.id,
+			productionDate: new Date(),
+		},
+	})
+	await prisma.sample.createMany({
 		data: [
 			{
-				productTypeId: brick.id,
-				minStrength: 12,
-				maxWeight: 4.5,
-				minWidth: 240,
-				maxWidth: 260,
-				minHeight: 60,
-				maxHeight: 80,
-				minDepth: 110,
-				maxDepth: 130,
-			},
-
-			{
-				productTypeId: concreteBlock.id,
-				minStrength: 8,
-				maxWeight: 12,
-				minWidth: 380,
-				maxWidth: 420,
-				minHeight: 180,
-				maxHeight: 220,
-				minDepth: 180,
-				maxDepth: 220,
-			},
-
-			{
-				productTypeId: slab.id,
-				minStrength: 20,
-				maxWeight: 200,
-				minWidth: 950,
-				maxWidth: 1050,
-				minHeight: 90,
-				maxHeight: 110,
-				minDepth: 950,
-				maxDepth: 1050,
-			},
-		],
-	})
-
-	/*
-  USERS
-  */
-
-	await prisma.user.createMany({
-		data: [
-			{
-				name: 'Admin',
-				email: 'admin@test.com',
-				role: UserRole.ADMIN,
-			},
-
-			{
-				name: 'Lab Operator',
-				email: 'lab@test.com',
-				role: UserRole.LABORATORY,
-			},
-
-			{
-				name: 'Client',
-				email: 'client@test.com',
-				role: UserRole.CLIENT,
-			},
-		],
-	})
-
-	/*
-  BATCHES
-  */
-
-	const batches = []
-
-	for (let i = 1; i <= 5; i++) {
-		const batch = await prisma.batch.create({
-			data: {
-				rawMaterial: `Cement M${400 + i * 50}`,
-				productionDate: new Date(Date.now() - i * 86400000),
-			},
-		})
-
-		batches.push(batch)
-	}
-
-	/*
-  PRODUCTS
-  */
-
-	const productTypes = [brick, concreteBlock, slab]
-
-	const products = []
-
-	for (const batch of batches) {
-		for (let i = 0; i < 5; i++) {
-			const type = productTypes[Math.floor(Math.random() * productTypes.length)]
-
-			const product = await prisma.product.create({
-				data: {
-					batchId: batch.id,
-					productTypeId: type.id,
-				},
-			})
-
-			products.push(product)
-		}
-	}
-
-	/*
-  TESTS
-  */
-
-	const tests = []
-
-	for (const product of products) {
-		const test = await prisma.test.create({
-			data: {
-				productId: product.id,
-
-				strength: 5 + Math.random() * 20,
-
-				weight: 2 + Math.random() * 10,
-
-				width: 200 + Math.random() * 300,
-
-				height: 50 + Math.random() * 200,
-
-				depth: 100 + Math.random() * 300,
-			},
-		})
-
-		tests.push(test)
-	}
-
-	/*
-  ALERTS
-  */
-
-	for (const test of tests) {
-		if (Math.random() < 0.25) {
-			await prisma.alert.create({
-				data: {
-					testId: test.id,
-					message: 'Quality violation detected',
-					severity:
-						Math.random() > 0.5
-							? AlertSeverity.WARNING
-							: AlertSeverity.CRITICAL,
-				},
-			})
-		}
-	}
-
-	/*
-  REPORTS
-  */
-
-	for (const batch of batches) {
-		const testsCount = await prisma.test.count({
-			where: {
-				product: {
-					batchId: batch.id,
-				},
-			},
-		})
-
-		const alertsCount = await prisma.alert.count({
-			where: {
-				test: {
-					product: {
-						batchId: batch.id,
-					},
-				},
-			},
-		})
-
-		await prisma.report.create({
-			data: {
 				batchId: batch.id,
-
-				summary: {
-					totalTests: testsCount,
-					violations: alertsCount,
-					successRate:
-						testsCount === 0
-							? 0
-							: ((testsCount - alertsCount) / testsCount) * 100,
-				},
+				materialTypeId: asphaltConcrete.id,
+				name: 'Образец А-1',
 			},
-		})
-	}
+			{
+				batchId: batch.id,
+				materialTypeId: rccProduct.id,
+				name: 'Образец Ж-1',
+			},
+		],
+	})
 
 	console.log('Database seeded successfully')
 }

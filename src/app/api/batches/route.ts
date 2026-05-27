@@ -8,7 +8,7 @@ export const POST = withErrorHandler(async (req: Request) => {
 	const data = await validateBody(req, createBatchSchema)
 
 	const batch = await createBatch({
-		rawMaterial: data.rawMaterial,
+		rawMaterialId: data.rawMaterialId,
 		productionDate: new Date(data.productionDate),
 	})
 
