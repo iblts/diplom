@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 export const createTestResultSchema = z.object({
-	parameterId: z.number(),
+	parameterId: z.number().int().positive(),
 	value: z.number(),
 })
 

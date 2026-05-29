@@ -8,6 +8,36 @@ export async function createBatch(data: {
 		data,
 		include: {
 			rawMaterial: true,
+			samples: {
+				include: {
+					tests: {
+						include: {
+							testType: {
+								include: {
+									gost: true,
+								},
+							},
+							results: {
+								include: {
+									parameter: {
+										include: {
+											unit: true,
+											normative: true,
+										},
+									},
+								},
+							},
+							alerts: true,
+						},
+					},
+					materialType: {
+						include: {
+							category: true,
+						},
+					},
+				},
+			},
+			reports: true,
 		},
 	})
 }

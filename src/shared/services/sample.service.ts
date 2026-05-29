@@ -22,9 +22,19 @@ export async function createSample(data: {
 	})
 }
 
-export async function getSamples(batchId?: number) {
+export async function getSamples(filters?: {
+	batchId?: number
+	materialTypeId?: number
+}) {
+	const where = {
+		...(filters?.batchId ? { batchId: filters.batchId } : {}),
+		...(filters?.materialTypeId
+			? { materialTypeId: filters.materialTypeId }
+			: {}),
+	}
+
 	return prisma.sample.findMany({
-		where: batchId ? { batchId } : undefined,
+		where: Object.keys(where).length ? where : undefined,
 		include: {
 			materialType: {
 				include: {

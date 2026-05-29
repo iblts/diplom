@@ -1,28 +1,37 @@
 'use client'
 
-import ArrowDown from '@/assets/icons/arrow-down.svg'
 import { useClickOutside } from '@/shared/hooks/useClickOutside'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { ChevronDownIcon } from 'lucide-react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
-interface SelectProps<T extends string | number> {
+interface SelectProps<T extends string | number>
+	extends Omit<React.HTMLAttributes<HTMLDivElement>, 'onChange'> {
 	options: { id: T; label: string }[]
 	defaultValue?: T
+	value?: T
 	placeholder?: string
 	onSearch?: (query: string) => void
 	searchable?: boolean
+	onChange?: (value: T) => void
+	isLoading?: boolean
 }
 
 export const Select = <T extends string | number>({
 	options,
 	defaultValue,
+	value,
 	placeholder,
 	onSearch,
 	searchable,
+	onChange,
+	className,
+	isLoading,
+	...props
 }: SelectProps<T>) => {
 	const [isOpen, setIsOpen] = useState(false)
 	const [isSearch, setIsSearch] = useState(false)
 	const [selectedOption, setSelectedOption] = useState<T | undefined>(
-		defaultValue
+		value ?? defaultValue
 	)
 	const [width, setWidth] = useState(100)
 
@@ -36,6 +45,10 @@ export const Select = <T extends string | number>({
 		options.forEach(option => map.set(option.id, option.label))
 		return map
 	}, [options])
+
+	useEffect(() => {
+		setSelectedOption(value ?? defaultValue)
+	}, [defaultValue, value])
 
 	useEffect(() => {
 		let maxWidth = 0
@@ -65,29 +78,32 @@ export const Select = <T extends string | number>({
 
 	const handleClickOption = (optionId: T) => {
 		setSelectedOption(optionId)
+		onChange?.(optionId)
 		setIsOpen(false)
 		setIsSearch(false)
 	}
 
 	return (
 		<div
-			className={`relative inline-block`}
+			className={`relative inline-block ${className ?? ''}`}
 			style={{
 				minWidth: `${width}px`,
 			}}
 			ref={ref}
+			{...props}
 		>
 			{isSearch ? (
-				<div className='w-full bg-white text-black rounded cursor-pointer flex items-center justify-between gap-2 focus-visible:outline-2 focus-visible:outline-blue-500 relative'>
+				<div className='relative flex w-full cursor-pointer items-center justify-between gap-2 rounded border border-slate-300 bg-white text-slate-900 focus-visible:outline-2 focus-visible:outline-blue-500'>
 					<input
 						type='text'
-						placeholder={placeholder ?? 'Выберите опцию'}
-						className='w-full px-2 py-1 bg-white text-black rounded cursor-pointer flex items-center justify-between gap-2 focus-visible:outline-2 focus-visible:outline-blue-500'
+						placeholder={placeholder ?? 'Выберите значение'}
+						className='flex w-full cursor-pointer items-center justify-between gap-2 rounded bg-white p-2 text-slate-900 focus-visible:outline-2 focus-visible:outline-blue-500'
 						onClick={() => setIsOpen(true)}
 						onChange={e => onSearch?.(e.target.value)}
 						autoFocus
+						onBlur={() => setIsSearch(false)}
 					/>
-					<ArrowDown
+					<ChevronDownIcon
 						width={20}
 						height={20}
 						className={`${
@@ -98,7 +114,7 @@ export const Select = <T extends string | number>({
 				</div>
 			) : (
 				<button
-					className='w-full px-2 py-1 bg-white text-black rounded cursor-pointer flex items-center justify-between gap-2 focus-visible:outline-2 focus-visible:outline-blue-500'
+					className='flex w-full cursor-pointer items-center justify-between gap-2 rounded border border-slate-300 bg-white p-2 text-slate-900 focus-visible:outline-2 focus-visible:outline-blue-500'
 					onClick={() => {
 						if (searchable) {
 							setIsSearch(true)
@@ -107,13 +123,14 @@ export const Select = <T extends string | number>({
 						}
 						setIsOpen(prev => !prev)
 					}}
+					type='button'
 				>
 					{selectedOption ? (
 						<span>{optionsMap.get(selectedOption)}</span>
 					) : (
-						<span>{placeholder ?? 'Выберите опцию'}</span>
+						<span>{placeholder ?? 'Выберите значение'}</span>
 					)}
-					<ArrowDown
+					<ChevronDownIcon
 						width={20}
 						height={20}
 						className={`${
@@ -124,7 +141,7 @@ export const Select = <T extends string | number>({
 			)}
 
 			<ul
-				className='flex flex-col absolute top-full p-1 bg-white rounded mt-1 w-full z-10 text-black max-h-0 overflow-hidden transition-all duration-200'
+				className='absolute top-full z-10 mt-1 flex max-h-0 w-full flex-col overflow-hidden rounded border border-slate-200 bg-white p-1 text-slate-900 shadow-md transition-all duration-200'
 				style={{
 					maxHeight: isOpen ? '200px' : '0',
 					opacity: isOpen ? 1 : 0,
@@ -134,16 +151,17 @@ export const Select = <T extends string | number>({
 				ref={listRef}
 			>
 				{options.length === 0 && (
-					<li className='px-2 py-1 text-gray-500'>
-						{searchable ? 'Нет результатов' : 'Нет опций'}
+					<li className='px-2 py-1 text-slate-500'>
+						{isLoading ? 'Загрузка...' : searchable ? 'Нет результатов' : 'Нет значений'}
 					</li>
 				)}
 				{options.map(option => (
 					<li key={option.id} className=''>
 						<button
 							tabIndex={!isOpen ? -1 : undefined}
-							className='w-full text-left px-2 py-1 hover:bg-gray-200 rounded cursor-pointer focus-visible:outline-2 focus-visible:outline-blue-500'
+							className='w-full cursor-pointer rounded px-2 py-1 text-left hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-blue-500'
 							onClick={() => handleClickOption(option.id)}
+							type='button'
 						>
 							{option.label}
 						</button>

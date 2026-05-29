@@ -24,12 +24,12 @@ exports.Prisma = Prisma
 exports.$Enums = {}
 
 /**
- * Prisma Client JS version: 7.6.0
- * Query Engine version: 75cbdc1eb7150937890ad5465d861175c6624711
+ * Prisma Client JS version: 7.8.0
+ * Query Engine version: 3c6e192761c0362d496ed980de936e2f3cebcd3a
  */
 Prisma.prismaVersion = {
-  client: "7.6.0",
-  engine: "75cbdc1eb7150937890ad5465d861175c6624711"
+  client: "7.8.0",
+  engine: "3c6e192761c0362d496ed980de936e2f3cebcd3a"
 }
 
 Prisma.PrismaClientKnownRequestError = () => {
@@ -120,47 +120,83 @@ exports.Prisma.TransactionIsolationLevel = makeStrictEnum({
   Serializable: 'Serializable'
 });
 
-exports.Prisma.ProductTypeScalarFieldEnum = {
+exports.Prisma.MaterialCategoryScalarFieldEnum = {
   id: 'id',
   name: 'name'
 };
 
-exports.Prisma.StandardScalarFieldEnum = {
+exports.Prisma.MaterialTypeScalarFieldEnum = {
   id: 'id',
-  productTypeId: 'productTypeId',
-  minStrength: 'minStrength',
-  maxWeight: 'maxWeight',
-  minWidth: 'minWidth',
-  maxWidth: 'maxWidth',
-  minHeight: 'minHeight',
-  maxHeight: 'maxHeight',
-  minDepth: 'minDepth',
-  maxDepth: 'maxDepth',
-  createdAt: 'createdAt'
+  categoryId: 'categoryId',
+  name: 'name'
+};
+
+exports.Prisma.GostScalarFieldEnum = {
+  id: 'id',
+  code: 'code',
+  title: 'title'
+};
+
+exports.Prisma.MeasurementUnitScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  symbol: 'symbol'
+};
+
+exports.Prisma.TestTypeScalarFieldEnum = {
+  id: 'id',
+  materialTypeId: 'materialTypeId',
+  gostId: 'gostId',
+  name: 'name'
+};
+
+exports.Prisma.TestParameterScalarFieldEnum = {
+  id: 'id',
+  testTypeId: 'testTypeId',
+  unitId: 'unitId',
+  name: 'name'
+};
+
+exports.Prisma.NormativeScalarFieldEnum = {
+  id: 'id',
+  parameterId: 'parameterId',
+  minValue: 'minValue',
+  maxValue: 'maxValue'
+};
+
+exports.Prisma.RawMaterialScalarFieldEnum = {
+  id: 'id',
+  name: 'name'
 };
 
 exports.Prisma.BatchScalarFieldEnum = {
   id: 'id',
   productionDate: 'productionDate',
-  rawMaterial: 'rawMaterial',
-  createdAt: 'createdAt'
+  createdAt: 'createdAt',
+  rawMaterialId: 'rawMaterialId'
 };
 
-exports.Prisma.ProductScalarFieldEnum = {
+exports.Prisma.SampleScalarFieldEnum = {
   id: 'id',
   batchId: 'batchId',
-  productTypeId: 'productTypeId',
+  materialTypeId: 'materialTypeId',
+  name: 'name',
   createdAt: 'createdAt'
 };
 
 exports.Prisma.TestScalarFieldEnum = {
   id: 'id',
-  productId: 'productId',
-  strength: 'strength',
-  weight: 'weight',
-  width: 'width',
-  height: 'height',
-  depth: 'depth',
+  createdAt: 'createdAt',
+  sampleId: 'sampleId',
+  testTypeId: 'testTypeId'
+};
+
+exports.Prisma.TestResultScalarFieldEnum = {
+  id: 'id',
+  testId: 'testId',
+  parameterId: 'parameterId',
+  value: 'value',
+  isPassed: 'isPassed',
   createdAt: 'createdAt'
 };
 
@@ -168,8 +204,13 @@ exports.Prisma.AlertScalarFieldEnum = {
   id: 'id',
   testId: 'testId',
   message: 'message',
-  severity: 'severity',
-  createdAt: 'createdAt'
+  createdAt: 'createdAt',
+  severityId: 'severityId'
+};
+
+exports.Prisma.AlertSeverityScalarFieldEnum = {
+  id: 'id',
+  name: 'name'
 };
 
 exports.Prisma.ReportScalarFieldEnum = {
@@ -179,12 +220,18 @@ exports.Prisma.ReportScalarFieldEnum = {
   createdAt: 'createdAt'
 };
 
+exports.Prisma.RoleScalarFieldEnum = {
+  id: 'id',
+  name: 'name'
+};
+
 exports.Prisma.UserScalarFieldEnum = {
   id: 'id',
   email: 'email',
   name: 'name',
-  role: 'role',
-  createdAt: 'createdAt'
+  createdAt: 'createdAt',
+  password: 'password',
+  roleId: 'roleId'
 };
 
 exports.Prisma.SortOrder = {
@@ -201,30 +248,35 @@ exports.Prisma.QueryMode = {
   insensitive: 'insensitive'
 };
 
+exports.Prisma.NullsOrder = {
+  first: 'first',
+  last: 'last'
+};
+
 exports.Prisma.JsonNullValueFilter = {
   DbNull: Prisma.DbNull,
   JsonNull: Prisma.JsonNull,
   AnyNull: Prisma.AnyNull
 };
-exports.AlertSeverity = exports.$Enums.AlertSeverity = {
-  WARNING: 'WARNING',
-  CRITICAL: 'CRITICAL'
-};
 
-exports.UserRole = exports.$Enums.UserRole = {
-  ADMIN: 'ADMIN',
-  LABORATORY: 'LABORATORY',
-  CLIENT: 'CLIENT'
-};
 
 exports.Prisma.ModelName = {
-  ProductType: 'ProductType',
-  Standard: 'Standard',
+  MaterialCategory: 'MaterialCategory',
+  MaterialType: 'MaterialType',
+  Gost: 'Gost',
+  MeasurementUnit: 'MeasurementUnit',
+  TestType: 'TestType',
+  TestParameter: 'TestParameter',
+  Normative: 'Normative',
+  RawMaterial: 'RawMaterial',
   Batch: 'Batch',
-  Product: 'Product',
+  Sample: 'Sample',
   Test: 'Test',
+  TestResult: 'TestResult',
   Alert: 'Alert',
+  AlertSeverity: 'AlertSeverity',
   Report: 'Report',
+  Role: 'Role',
   User: 'User'
 };
 

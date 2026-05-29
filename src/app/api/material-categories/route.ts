@@ -7,7 +7,11 @@ import {
 	getMaterialCategories,
 } from '@/shared/services/reference.service'
 
-export const GET = withErrorHandler(async () => ok(await getMaterialCategories()))
+export const revalidate = 60
+
+export const GET = withErrorHandler(async () =>
+	ok(await getMaterialCategories())
+)
 
 export const POST = withErrorHandler(async (req: Request) => {
 	const data = await validateBody(req, createMaterialCategorySchema)

@@ -1,5 +1,5 @@
-export const CREATE_TEST_DEFAULT_VALUES = {
-	sampleId: 0,
+export const getCreateTestDefaultValues = (sampleId: number) => ({
+	sampleId,
 	testTypeId: 0,
 	results: [],
-}
+})

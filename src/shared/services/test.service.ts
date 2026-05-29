@@ -1,5 +1,6 @@
 import { prisma } from '@/shared/prisma/client'
 import { NotFoundError, ValidationError } from '@/shared/api/errors'
+import { formatNormative } from '@/shared/lib/normative'
 import { validateByNormative } from './test-validation.service'
 
 export async function createTest(data: {
@@ -33,16 +34,17 @@ export async function createTest(data: {
 		)
 	}
 
-	const test = await prisma.test.create({
-		data: {
-			sampleId: data.sampleId,
-			testTypeId: data.testTypeId,
-		},
-	})
-
-	const criticalSeverity = await prisma.alertSeverity.findFirst({
-		where: { name: 'КРИТИЧЕСКИЙ' },
-	})
+	const expectedParameterIds = new Set(testType.parameters.map(item => item.id))
+	const actualParameterIds = new Set(data.results.map(item => item.parameterId))
+	if (
+		actualParameterIds.size !== data.results.length ||
+		actualParameterIds.size !== expectedParameterIds.size ||
+		data.results.some(item => !expectedParameterIds.has(item.parameterId))
+	) {
+		throw new ValidationError(
+			'Результаты должны содержать все параметры выбранного испытания без дублей'
+		)
+	}
 
 	const resultsPayload = data.results.map(result => {
 		const parameter = testType.parameters.find(p => p.id === result.parameterId)
@@ -56,31 +58,46 @@ export async function createTest(data: {
 		}
 	})
 
-	await prisma.testResult.createMany({
-		data: resultsPayload.map(item => ({
-			testId: test.id,
-			parameterId: item.result.parameterId,
-			value: item.result.value,
-			isPassed: item.isPassed,
-		})),
-	})
+	const testId = await prisma.$transaction(async tx => {
+		const test = await tx.test.create({
+			data: {
+				sampleId: data.sampleId,
+				testTypeId: data.testTypeId,
+			},
+		})
 
-	if (criticalSeverity) {
-		for (const item of resultsPayload.filter(x => !x.isPassed)) {
-			const rangeLabel = `${item.parameter.normative?.minValue ?? '-∞'}..${
-				item.parameter.normative?.maxValue ?? '+∞'
-			}`
-			await prisma.alert.create({
-				data: {
+		await tx.testResult.createMany({
+			data: resultsPayload.map(item => ({
+				testId: test.id,
+				parameterId: item.result.parameterId,
+				value: item.result.value,
+				isPassed: item.isPassed,
+			})),
+		})
+
+		const failedResults = resultsPayload.filter(item => !item.isPassed)
+		if (failedResults.length) {
+			const criticalSeverity = await tx.alertSeverity.upsert({
+				where: { name: 'CRITICAL' },
+				update: {},
+				create: { name: 'CRITICAL' },
+			})
+
+			await tx.alert.createMany({
+				data: failedResults.map(item => ({
 					testId: test.id,
 					severityId: criticalSeverity.id,
-					message: `${item.parameter.name}: ${item.result.value} ${item.parameter.unit.symbol} вне нормы (${rangeLabel})`,
-				},
+					message: `${item.parameter.name}: ${item.result.value} ${
+						item.parameter.unit.symbol
+					} вне нормы (${formatNormative(item.parameter.normative)})`,
+				})),
 			})
 		}
-	}
 
-	return getTestDetails(test.id)
+		return test.id
+	})
+
+	return getTestDetails(testId)
 }
 
 export async function getTestDetails(testId: number) {

@@ -11,20 +11,20 @@ export function KpiCards({
 }) {
 	return (
 		<div className='grid grid-cols-3 gap-6'>
-			<div className='p-6 border rounded'>
-				<p className='text-gray-500'>Всего тестов</p>
+			<div className='rounded-lg border border-slate-200 bg-white p-6 shadow-sm'>
+				<p className='text-slate-500'>Всего испытаний</p>
 
-				<p className='text-3xl font-bold'>{tests}</p>
+				<p className='text-3xl font-bold text-slate-900'>{tests}</p>
 			</div>
 
-			<div className='p-6 border rounded'>
-				<p className='text-gray-500'>Нарушений</p>
+			<div className='rounded-lg border border-slate-200 bg-white p-6 shadow-sm'>
+				<p className='text-slate-500'>Отклонений</p>
 
-				<p className='text-3xl font-bold text-red-500'>{alerts}</p>
+				<p className='text-3xl font-bold text-red-600'>{alerts}</p>
 			</div>
 
-			<div className='p-6 border rounded'>
-				<p className='text-gray-500'>Успешных</p>
+			<div className='rounded-lg border border-slate-200 bg-white p-6 shadow-sm'>
+				<p className='text-slate-500'>Соответствие</p>
 
 				<p className='text-3xl font-bold text-green-600'>
 					{successRate.toFixed(1)}%

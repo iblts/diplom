@@ -7,133 +7,175 @@ datasource db {
   provider = "postgresql"
 }
 
-model ProductType {
-  id   Int    @id @default(autoincrement())
-  name String @unique
-
-  products  Product[]
-  standards Standard[]
+model MaterialCategory {
+  id            Int            @id @default(autoincrement())
+  name          String         @unique
+  materialTypes MaterialType[]
 }
 
-model Standard {
-  id Int @id @default(autoincrement())
+model MaterialType {
+  id         Int              @id @default(autoincrement())
+  categoryId Int
+  name       String
+  category   MaterialCategory @relation(fields: [categoryId], references: [id])
+  samples    Sample[]
+  testTypes  TestType[]
 
-  productTypeId Int
+  @@unique([categoryId, name])
+}
 
-  minStrength Float
-  maxWeight   Float
+model Gost {
+  id        Int        @id @default(autoincrement())
+  code      String     @unique
+  title     String
+  testTypes TestType[]
+}
 
-  minWidth  Float
-  maxWidth  Float
-  minHeight Float
-  maxHeight Float
-  minDepth  Float
-  maxDepth  Float
+model MeasurementUnit {
+  id         Int             @id @default(autoincrement())
+  name       String          @unique
+  symbol     String          @unique
+  parameters TestParameter[]
+}
 
-  createdAt DateTime @default(now())
+model TestType {
+  id             Int             @id @default(autoincrement())
+  materialTypeId Int
+  gostId         Int
+  name           String
+  tests          Test[]
+  parameters     TestParameter[]
+  gost           Gost            @relation(fields: [gostId], references: [id])
+  materialType   MaterialType    @relation(fields: [materialTypeId], references: [id])
 
-  productType ProductType @relation(fields: [productTypeId], references: [id])
+  @@unique([materialTypeId, name])
+}
+
+model TestParameter {
+  id         Int             @id @default(autoincrement())
+  testTypeId Int
+  unitId     Int
+  name       String
+  normative  Normative?
+  testType   TestType        @relation(fields: [testTypeId], references: [id])
+  unit       MeasurementUnit @relation(fields: [unitId], references: [id])
+  results    TestResult[]
+
+  @@unique([testTypeId, name])
+}
+
+model Normative {
+  id          Int           @id @default(autoincrement())
+  parameterId Int           @unique
+  minValue    Float?
+  maxValue    Float?
+  parameter   TestParameter @relation(fields: [parameterId], references: [id])
+}
+
+model RawMaterial {
+  id      Int     @id @default(autoincrement())
+  name    String  @unique
+  batches Batch[]
 }
 
 model Batch {
-  id Int @id @default(autoincrement())
-
+  id             Int         @id @default(autoincrement())
   productionDate DateTime
-  rawMaterial    String
-
-  createdAt DateTime @default(now())
-
-  products Product[]
-  reports  Report[]
+  createdAt      DateTime    @default(now())
+  rawMaterialId  Int
+  rawMaterial    RawMaterial @relation(fields: [rawMaterialId], references: [id])
+  reports        Report[]
+  samples        Sample[]
 
   @@index([productionDate])
 }
 
-model Product {
-  id Int @id @default(autoincrement())
-
-  batchId       Int
-  productTypeId Int
-
-  createdAt DateTime @default(now())
-
-  batch       Batch       @relation(fields: [batchId], references: [id])
-  productType ProductType @relation(fields: [productTypeId], references: [id])
-
-  tests Test[]
+model Sample {
+  id             Int          @id @default(autoincrement())
+  batchId        Int
+  materialTypeId Int
+  name           String
+  createdAt      DateTime     @default(now())
+  batch          Batch        @relation(fields: [batchId], references: [id])
+  materialType   MaterialType @relation(fields: [materialTypeId], references: [id])
+  tests          Test[]
 
   @@index([batchId])
-  @@index([productTypeId])
+  @@index([materialTypeId])
 }
 
 model Test {
-  id Int @id @default(autoincrement())
+  id         Int          @id @default(autoincrement())
+  createdAt  DateTime     @default(now())
+  sampleId   Int
+  testTypeId Int
+  alerts     Alert[]
+  sample     Sample       @relation(fields: [sampleId], references: [id])
+  testType   TestType     @relation(fields: [testTypeId], references: [id])
+  results    TestResult[]
 
-  productId Int
+  @@index([sampleId])
+  @@index([testTypeId])
+}
 
-  strength Float
-  weight   Float
+model TestResult {
+  id          Int           @id @default(autoincrement())
+  testId      Int
+  parameterId Int
+  value       Float
+  isPassed    Boolean
+  createdAt   DateTime      @default(now())
+  parameter   TestParameter @relation(fields: [parameterId], references: [id])
+  test        Test          @relation(fields: [testId], references: [id])
 
-  width  Float
-  height Float
-  depth  Float
-
-  createdAt DateTime @default(now())
-
-  product Product @relation(fields: [productId], references: [id])
-
-  alerts Alert[]
-
-  @@index([productId])
+  @@unique([testId, parameterId])
+  @@index([testId])
+  @@index([parameterId])
 }
 
 model Alert {
-  id Int @id @default(autoincrement())
-
-  testId Int
-
-  message  String
-  severity AlertSeverity
-
-  createdAt DateTime @default(now())
-
-  test Test @relation(fields: [testId], references: [id])
+  id         Int           @id @default(autoincrement())
+  testId     Int
+  message    String
+  createdAt  DateTime      @default(now())
+  severityId Int
+  severity   AlertSeverity @relation(fields: [severityId], references: [id])
+  test       Test          @relation(fields: [testId], references: [id])
 
   @@index([testId])
+  @@index([severityId])
+}
+
+model AlertSeverity {
+  id     Int     @id @default(autoincrement())
+  name   String  @unique
+  alerts Alert[]
 }
 
 model Report {
-  id Int @id @default(autoincrement())
-
-  batchId Int
-
-  summary Json
-
+  id        Int      @id @default(autoincrement())
+  batchId   Int
+  summary   Json
   createdAt DateTime @default(now())
-
-  batch Batch @relation(fields: [batchId], references: [id])
+  batch     Batch    @relation(fields: [batchId], references: [id])
 
   @@index([batchId])
 }
 
+model Role {
+  id    Int    @id @default(autoincrement())
+  name  String @unique
+  users User[]
+}
+
 model User {
-  id Int @id @default(autoincrement())
-
-  email String @unique
-  name  String
-
-  role UserRole
-
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  name      String
   createdAt DateTime @default(now())
-}
+  password  String
+  roleId    Int
+  role      Role     @relation(fields: [roleId], references: [id])
 
-enum AlertSeverity {
-  WARNING
-  CRITICAL
-}
-
-enum UserRole {
-  ADMIN
-  LABORATORY
-  CLIENT
+  @@index([roleId])
 }

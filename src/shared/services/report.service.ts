@@ -1,5 +1,6 @@
 import { prisma } from '@/shared/prisma/client'
 import { NotFoundError } from '@/shared/api/errors'
+import { getNormativeDeviation } from '@/shared/lib/normative'
 
 export async function generateReport(batchId: number) {
 	const batch = await prisma.batch.findUnique({
@@ -39,9 +40,7 @@ export async function generateReport(batchId: number) {
 		test.results.map(result => {
 			const min = result.parameter.normative?.minValue ?? null
 			const max = result.parameter.normative?.maxValue ?? null
-			let deviation: number | null = null
-			if (min !== null && result.value < min) deviation = result.value - min
-			if (max !== null && result.value > max) deviation = result.value - max
+			const deviation = getNormativeDeviation(result.value, result.parameter.normative)
 			return {
 				parameter: result.parameter.name,
 				unit: result.parameter.unit.symbol,
