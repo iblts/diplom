@@ -11,7 +11,7 @@ export async function GET() {
 	}
 
 	try {
-		const data = verifyToken(token)
+		const data = await verifyToken(token)
 
 		const user = await prisma.user.findUnique({
 			where: { id: data.userId },

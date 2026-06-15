@@ -23,7 +23,7 @@ export async function POST(req: Request) {
 		return NextResponse.json({ error: 'Invalid credentials' }, { status: 401 })
 	}
 
-	const token = signToken({
+	const token = await signToken({
 		userId: user.id,
 		role: user.role.name,
 	})
@@ -31,8 +31,8 @@ export async function POST(req: Request) {
 	const res = NextResponse.json({ ok: true })
 
 	res.cookies.set('token', token, {
-		httpOnly: true,
-		secure: true,
+		httpOnly: false,
+		secure: false,
 		path: '/',
 	})
 

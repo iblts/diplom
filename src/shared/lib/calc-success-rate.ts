@@ -9,5 +9,5 @@ export function calcBatchSuccessRate(batch: FullBatch) {
 
 	const successTests = tests.length - failedTests
 
-	return (successTests / tests.length) * 100
+	return +((successTests / tests.length) * 100).toFixed(2)
 }

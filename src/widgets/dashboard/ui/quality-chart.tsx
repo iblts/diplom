@@ -1,4 +1,4 @@
-'use client'
+'use client';
 
 import {
 	Line,
@@ -7,12 +7,12 @@ import {
 	Tooltip,
 	XAxis,
 	YAxis,
-} from 'recharts'
+} from 'recharts';
 
-const axisTick = { fill: '#64748b', fontSize: 12 }
-type QualityPoint = { date: string; quality: number }
+const axisTick = { fill: '#64748b', fontSize: 12 };
+type QualityPoint = { date: string; quality: number; };
 
-export function QualityChart({ data }: { data: QualityPoint[] }) {
+export function QualityChart({ data }: { data: QualityPoint[]; }) {
 	return (
 		<div className='h-80 rounded-lg border border-slate-200 bg-white p-4 pb-6 shadow-sm'>
 			<h3 className='mb-4 font-semibold text-slate-900'>
@@ -42,5 +42,5 @@ export function QualityChart({ data }: { data: QualityPoint[] }) {
 				</LineChart>
 			</ResponsiveContainer>
 		</div>
-	)
+	);
 }

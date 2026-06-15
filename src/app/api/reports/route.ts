@@ -6,8 +6,5 @@ import { generateReport } from '@/shared/services/report.service'
 
 export const POST = withErrorHandler(async (req: Request) => {
 	const data = await validateBody(req, generateReportSchema)
-
-	const report = await generateReport(data.batchId)
-
-	return ok(report)
+	return ok(await generateReport(data.batchId))
 })

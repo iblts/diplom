@@ -1,32 +1,32 @@
-'use client'
+'use client';
 
-import { fetchApi } from '@/shared/api/fetch-api'
-import type { GeneratedReport } from '@/shared/types/api'
-import { FileTextIcon } from 'lucide-react'
-import { useState } from 'react'
-import { ReportPreview } from './report-preview'
+import { fetchApi } from '@/shared/api/fetch-api';
+import type { GeneratedReport } from '@/shared/types/api';
+import { FileTextIcon } from 'lucide-react';
+import { useState } from 'react';
+import { ReportPreview } from './report-preview';
 
-export function GenerateReportButton({ batchId }: { batchId: number }) {
-	const [report, setReport] = useState<GeneratedReport>()
-	const [isLoading, setIsLoading] = useState(false)
+export function GenerateReportButton({ batchId }: { batchId: number; }) {
+	const [report, setReport] = useState<GeneratedReport>();
+	const [isLoading, setIsLoading] = useState(false);
 
 	const generateReport = async () => {
-		setIsLoading(true)
+		setIsLoading(true);
 		try {
 			const nextReport = await fetchApi<GeneratedReport>(
-				'/api/reports/generate',
+				'/api/reports',
 				{
 					method: 'POST',
 					headers: { 'Content-Type': 'application/json' },
 					body: JSON.stringify({ batchId }),
 				}
-			)
-			console.log('Generated report:', nextReport)
-			setReport(nextReport)
+			);
+			console.log('Generated report:', nextReport);
+			setReport(nextReport);
 		} finally {
-			setIsLoading(false)
+			setIsLoading(false);
 		}
-	}
+	};
 
 	return (
 		<div>
@@ -41,5 +41,5 @@ export function GenerateReportButton({ batchId }: { batchId: number }) {
 			</button>
 			{report && <ReportPreview summary={report.summary} />}
 		</div>
-	)
+	);
 }

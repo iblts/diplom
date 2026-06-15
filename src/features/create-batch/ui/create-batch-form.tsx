@@ -1,53 +1,51 @@
-'use client'
+'use client';
 
-import { zodResolver } from '@hookform/resolvers/zod'
-import { PackagePlusIcon } from 'lucide-react'
-import { Controller, useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod';
+import { PackagePlusIcon } from 'lucide-react';
+import { Controller, useForm } from 'react-hook-form';
 
-import { fetchApi } from '@/shared/api/fetch-api'
-import type { Option } from '@/shared/types/props'
-import { Select } from '@/shared/ui/select'
-import { useEffect, useMemo, useState } from 'react'
-import { type CreateBatchInput, createBatchSchema } from '../model/schema'
-import type { FullBatch } from '@/shared/types/api'
-import type { Dispatch, SetStateAction } from 'react'
+import { fetchApi } from '@/shared/api/fetch-api';
+import type { FullBatch } from '@/shared/types/api';
+import type { Option } from '@/shared/types/props';
+import { Select } from '@/shared/ui/select';
+import type { Dispatch, SetStateAction } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { type CreateBatchInput, createBatchSchema } from '../model/schema';
 
 interface Props {
-	batches: FullBatch[]
-	setBatches: Dispatch<SetStateAction<FullBatch[]>>
+	setBatches: Dispatch<SetStateAction<FullBatch[]>>;
 }
 
 export function CreateBatchForm({
-	batches,
 	setBatches,
 }: Props) {
-	const [rawMaterials, setRawMaterials] = useState<{ id: number; name: string }[]>([])
+	const [rawMaterials, setRawMaterials] = useState<{ id: number; name: string; }[]>([]);
 	const form = useForm<CreateBatchInput>({
 		resolver: zodResolver(createBatchSchema),
-	})
+	});
 
 	useEffect(() => {
-		void fetchApi<{ id: number; name: string }[]>('/api/raw-materials').then(
+		void fetchApi<{ id: number; name: string; }[]>('/api/raw-materials').then(
 			setRawMaterials
-		)
-	}, [])
+		);
+	}, []);
 
 	const rawMaterialOptions: Option[] = useMemo(
 		() => rawMaterials.map(item => ({ id: item.id, label: item.name })),
 		[rawMaterials]
-	)
+	);
 
 	const onSubmit = async (data: CreateBatchInput) => {
 		const createdBatch = await fetchApi<FullBatch>('/api/batches', {
 			method: 'POST',
 			headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify(data),
-		})
+		});
 
-		setBatches(prev => [createdBatch, ...prev])
-		
-		form.reset()
-	}
+		setBatches(prev => [createdBatch, ...prev]);
+
+		form.reset();
+	};
 
 	return (
 		<form onSubmit={form.handleSubmit(onSubmit)} className='w-full space-y-4'>
@@ -80,5 +78,5 @@ export function CreateBatchForm({
 				Создать партию
 			</button>
 		</form>
-	)
+	);
 }

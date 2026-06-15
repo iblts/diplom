@@ -1,26 +1,27 @@
-'use client'
+'use client';
 
-import { authApi } from '@/shared/api/authApi'
-import { useRouter } from 'next/navigation'
-import { useForm } from 'react-hook-form'
+import { authApi } from '@/shared/api/authApi';
+import { useRouter } from 'next/navigation';
+import { useForm } from 'react-hook-form';
 
 interface FormData {
-	email: string
-	password: string
+	email: string;
+	password: string;
 }
 
 export default function LoginPage() {
-	const { register, handleSubmit } = useForm<FormData>()
-	const router = useRouter()
+	const { register, handleSubmit } = useForm<FormData>();
+	const router = useRouter();
 
 	const onSubmit = async (data: FormData) => {
 		try {
-			await authApi.login(data)
-			router.push('/')
+			await authApi.login(data);
+			router.push('/');
+			alert('Вы вошли в аккаунт');
 		} catch {
-			alert('Ошибка входа')
+			alert('Ошибка входа');
 		}
-	}
+	};
 
 	return (
 		<div className='flex flex-col items-center gap-4 px-4 pt-12'>
@@ -54,5 +55,5 @@ export default function LoginPage() {
 				</form>
 			</div>
 		</div>
-	)
+	);
 }

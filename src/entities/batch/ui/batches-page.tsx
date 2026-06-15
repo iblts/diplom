@@ -1,19 +1,19 @@
-'use client'
+'use client';
 
-import { useState } from 'react'
+import { useState } from 'react';
 
-import { BatchesList } from '@/entities/batch/ui/batches-list'
-import { CreateBatchForm } from '@/features/create-batch/ui/create-batch-form'
-import { CreateSampleForm } from '@/features/create-sample/ui/create-sample-form'
+import { BatchesList } from '@/entities/batch/ui/batches-list';
+import { CreateBatchForm } from '@/features/create-batch/ui/create-batch-form';
+import { CreateSampleForm } from '@/features/create-sample/ui/create-sample-form';
 
-import type { FullBatch } from '@/shared/types/api'
+import type { FullBatch } from '@/shared/types/api';
 
 interface Props {
-	initialBatches: FullBatch[]
+	initialBatches: FullBatch[];
 }
 
 export function BatchesPageClient({ initialBatches }: Props) {
-	const [batches, setBatches] = useState(initialBatches)
+	const [batches, setBatches] = useState(initialBatches);
 
 	return (
 		<div className='space-y-8 p-8'>
@@ -28,7 +28,6 @@ export function BatchesPageClient({ initialBatches }: Props) {
 					</h2>
 
 					<CreateBatchForm
-						batches={batches}
 						setBatches={setBatches}
 					/>
 				</section>
@@ -47,5 +46,5 @@ export function BatchesPageClient({ initialBatches }: Props) {
 
 			<BatchesList batches={batches} />
 		</div>
-	)
+	);
 }
