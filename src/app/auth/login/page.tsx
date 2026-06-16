@@ -17,7 +17,6 @@ export default function LoginPage() {
 		try {
 			await authApi.login(data);
 			router.push('/');
-			alert('Вы вошли в аккаунт');
 		} catch {
 			alert('Ошибка входа');
 		}
